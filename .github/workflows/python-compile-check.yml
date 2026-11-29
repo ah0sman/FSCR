@@ -1,0 +1,44 @@
+name: Python compile check
+
+on:
+  pull_request:
+    paths:
+      - '**.py'
+      - '.github/workflows/python-compile-check.yml'
+  push:
+    branches: [main]
+    paths:
+      - '**.py'
+      - '.github/workflows/python-compile-check.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: python-compile-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compile:
+    name: compileall (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        # 3.11 is the minimum most FSCR skills document; 3.13 tracks current releases.
+        python: ['3.11', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      # Syntax-only check: no dependencies installed and no script is executed.
+      # -W error turns SyntaxWarnings (e.g. invalid escape sequences) into failures.
+      - name: Compile all Python files
+        env:
+          PYTHONPYCACHEPREFIX: ${{ runner.temp }}/pycache
+        run: python -W error -m compileall -q -x '/\.git/' .
