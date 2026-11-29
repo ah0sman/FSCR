@@ -1,0 +1,42 @@
+name: vblens-express-mode tests
+
+on:
+  pull_request:
+    paths:
+      - 'shared/extensibility/vblens-express-mode/**'
+      - '.github/workflows/vblens-express-mode-tests.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'shared/extensibility/vblens-express-mode/**'
+      - '.github/workflows/vblens-express-mode-tests.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vblens-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: npm test (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['20', '22']
+    defaults:
+      run:
+        working-directory: shared/extensibility/vblens-express-mode
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      # The package has no npm dependencies; tests use only Node built-ins and run offline.
+      - run: npm test
