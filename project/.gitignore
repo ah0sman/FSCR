@@ -1,0 +1,7 @@
+# Local implementation project workspaces stay out of version control.
+# They can hold FSM exports, customer setup data and environment-specific values.
+# Only the tracked template, this file and the folder README are versioned.
+/*
+!/.gitignore
+!/README.md
+!/_template/
